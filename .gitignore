@@ -1,6 +1,8 @@
-# Credenciales privadas de Home Assistant
-secrets.yaml
+# Secretos y credenciales
+**/secrets.yaml
+**/secrets*.yaml
+!**/secrets.yaml.example
 
-# Archivos locales y temporales
+# Archivos locales
 .DS_Store
 Thumbs.db
