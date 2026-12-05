@@ -18,7 +18,7 @@ La arquitectura implementada sigue el siguiente flujo:
 
 **ESP32 + HC-SR04 → ESPHome → Home Assistant → HTTP POST → ThingSpeak**
 
-Adicionalmente, se utiliza MQTT para la comunicación entre el ESP32 y Home Assistant.
+Adicionalmente, se utiliza MQTT mediante Mosquitto para el intercambio de mensajes de estado y comandos ON/OFF. Las mediciones de nivel, volumen y distancia son recibidas por Home Assistant mediante la integración ESPHome.
 
 ### Funcionamiento
 
