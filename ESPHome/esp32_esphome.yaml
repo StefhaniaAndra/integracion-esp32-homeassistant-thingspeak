@@ -1,0 +1,129 @@
+esphome:
+  name: medidor-distancia
+  friendly_name: Medidor de Tanque
+
+# Configuración de la placa
+esp32:
+  variant: esp32
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+# Registro de eventos
+logger:
+
+# Comunicación cifrada con Home Assistant
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# Comunicación MQTT con Mosquitto Broker
+mqtt:
+  broker: 172.20.10.3
+  port: 1883
+  username: !secret mqtt_username
+  password: !secret mqtt_password
+  topic_prefix: proyecto_tanque
+  on_message:
+    - topic: proyecto_tanque/bomba/comando
+      then:
+        - lambda: |-
+            ESP_LOGI("mqtt", "Comando recibido desde Home Assistant: %s", x.c_str());
+
+# Actualizaciones inalámbricas
+ota:
+  - platform: esphome
+
+# Conexión Wi-Fi
+wifi:
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+
+  # Red de respaldo
+  ap:
+    ssid: "Medidor-Tanque-Respaldo"
+    password: !secret ap_password
+
+# Portal de configuración de respaldo
+captive_portal:
+
+# Publicación periódica de prueba por MQTT
+interval:
+  - interval: 30s
+    then:
+      - mqtt.publish:
+          topic: proyecto_tanque/prueba_esp32
+          payload: "ESP32 funcionando correctamente"
+          qos: 0
+          retain: true
+
+# Monitoreo del ESP32
+sensor:
+  - platform: wifi_signal
+    name: "Señal Wi-Fi ESP32"
+    update_interval: 30s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: "Tiempo de funcionamiento ESP32"
+    update_interval: 30s
+    entity_category: diagnostic
+
+  # Sensor ultrasónico HC-SR04
+  - platform: ultrasonic
+    trigger_pin: GPIO5
+    echo_pin: GPIO18
+    name: "Distancia del Agua"
+    id: distancia_agua
+    update_interval: 2s
+    timeout: 4m
+    unit_of_measurement: "cm"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 100
+
+    # Calcular nivel y volumen con cada nueva distancia
+    on_value:
+      then:
+        - lambda: |-
+            const float distancia_vacio = 9.2;
+            const float distancia_lleno = 2.7;
+            const float tolerancia = 0.5;
+
+            float distancia = x;
+            float nivel;
+
+            if (distancia >= distancia_vacio - tolerancia) {
+              nivel = 0.0;
+            }
+            else if (distancia <= distancia_lleno + tolerancia) {
+              nivel = 100.0;
+            }
+            else {
+              nivel = (distancia_vacio - distancia) /
+                      (distancia_vacio - distancia_lleno) * 100.0;
+            }
+
+            float volumen = (nivel / 100.0f) * 1.86f;
+
+            id(nivel_agua).publish_state(nivel);
+            id(volumen_agua).publish_state(volumen);
+
+  # Sensor virtual: porcentaje de agua
+  - platform: template
+    name: "Nivel de Agua"
+    id: nivel_agua
+    unit_of_measurement: "%"
+    icon: "mdi:water-percent"
+    accuracy_decimals: 1
+    update_interval: never
+
+  # Sensor virtual: volumen de agua
+  - platform: template
+    name: "Volumen de Agua"
+    id: volumen_agua
+    unit_of_measurement: "L"
+    icon: "mdi:water"
+    accuracy_decimals: 2
+    update_interval: never
