@@ -38,7 +38,7 @@ Adicionalmente, se utiliza MQTT mediante Mosquitto para el intercambio de mensaj
 | HC-SR04 | Medición ultrasónica de distancia |
 | ESPHome | Configuración y comunicación del ESP32 |
 | Home Assistant | Gestión y visualización del sistema |
-| MQTT | Protocolo de comunicación IoT |
+| MQTT | Intercambio de mensajes de estado y comandos ON/OFF |
 | HTTP POST | Transmisión de datos a ThingSpeak |
 | ThingSpeak | Almacenamiento y visualización de datos |
 
