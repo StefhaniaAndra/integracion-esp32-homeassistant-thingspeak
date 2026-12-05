@@ -1,0 +1,6 @@
+probar_envio_thingspeak:
+  alias: "ThingSpeak - Prueba de envío manual"
+  description: "Envía manualmente el nivel y volumen del tanque a ThingSpeak"
+  sequence:
+    - action: rest_command.enviar_datos_thingspeak
+  mode: single
