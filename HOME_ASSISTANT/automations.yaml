@@ -1,0 +1,244 @@
+- id: '1795448185909'
+  alias: Bomba - Encendido manual
+  description: ''
+  triggers:
+  - trigger: switch.turned_on
+    target:
+      entity_id: input_boolean.control_manual_de_la_bomba
+    options:
+      behavior: each
+      for: 00:00:00
+  conditions:
+  - condition: state
+    entity_id: input_select.modo_de_funcionamiento
+    state:
+    - Manual
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  actions:
+  - action: input_boolean.turn_on
+    metadata: {}
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795448462640'
+  alias: Bomba - Apagado manual
+  description: ''
+  triggers:
+  - trigger: switch.turned_off
+    target:
+      entity_id: input_boolean.control_manual_de_la_bomba
+    options:
+      behavior: each
+      for: 00:00:00
+  conditions:
+  - condition: state
+    entity_id: input_select.modo_de_funcionamiento
+    state:
+    - Manual
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795448853863'
+  alias: Seguridad - Parada general de bomba
+  description: ''
+  triggers:
+  - trigger: switch.turned_off
+    target:
+      entity_id: input_boolean.sistema_de_llenado_habilitado
+    options:
+      behavior: each
+      for: 00:00:00
+  conditions: []
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795476391972'
+  alias: Bomba - Encendido automático
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.medidor_de_tanque_nivel_de_agua
+    below: input_number.nivel_de_activacion_de_la_bomba
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_select.modo_de_funcionamiento
+    state:
+    - Automático
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  - condition: numeric_state
+    entity_id: sensor.medidor_de_tanque_nivel_de_agua
+    below: input_number.nivel_de_activacion_de_la_bomba
+  actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795476571765'
+  alias: Bomba - Apagado automático
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.medidor_de_tanque_nivel_de_agua
+    above: input_number.nivel_de_apagado_de_la_bomba
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_select.modo_de_funcionamiento
+    state:
+    - Automático
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  - condition: numeric_state
+    entity_id: sensor.medidor_de_tanque_nivel_de_agua
+    above: input_number.nivel_de_apagado_de_la_bomba
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795476829442'
+  alias: Seguridad - Cambio a modo automático
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_select.modo_de_funcionamiento
+    to:
+    - Automático
+  conditions: []
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.control_manual_de_la_bomba
+    data: {}
+  - action: input_boolean.turn_off
+    metadata: {}
+    target:
+      entity_id: input_boolean.estado_de_la_bomba
+    data: {}
+  mode: single
+- id: '1795478088555'
+  alias: Alerta - Nivel bajo de agua
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.medidor_de_tanque_nivel_de_agua
+    below: input_number.nivel_minimo_de_agua
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  actions:
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: El nivel ha descendido por debajo del mínimo configurado. Verifica
+        el tanque y el sistema de llenado.
+      title: ⚠️ Nivel bajo de agua en el tanque.
+  mode: single
+- id: '1795478298319'
+  alias: Alerta - Nivel alto de agua
+  description: ''
+  triggers:
+  - trigger: numeric_state
+    entity_id:
+    - sensor.medidor_de_tanque_nivel_de_agua
+    above: input_number.nivel_de_apagado_de_la_bomba
+  conditions:
+  - condition: state
+    entity_id: input_boolean.sistema_de_llenado_habilitado
+    state:
+    - 'on'
+  actions:
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      title: "\U0001F6A8 Nivel alto de agua"
+      message: El tanque ha alcanzado o superado el nivel de apagado configurado.
+        Verifica el sistema y confirma que la bomba se haya detenido.
+  mode: single
+- id: '1795560039434'
+  alias: MQTT - Enviar encendido de bomba
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.estado_de_la_bomba
+    to:
+    - 'on'
+  conditions: []
+  actions:
+  - action: mqtt.publish
+    data:
+      evaluate_payload: false
+      qos: '0'
+      topic: proyecto_tanque/bomba/comando
+      payload: 'ON'
+  mode: single
+- id: '1795560742038'
+  alias: MQTT - Enviar apagado de bomba
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.estado_de_la_bomba
+    to:
+    - 'off'
+  conditions: []
+  actions:
+  - action: mqtt.publish
+    data:
+      evaluate_payload: false
+      qos: '0'
+      payload: 'OFF'
+      topic: proyecto_tanque/bomba/comando
+  mode: single
+  
+- id: '1795561000001'
+  alias: ThingSpeak - Enviar datos del tanque
+  description: Envío periódico del nivel y volumen de agua a ThingSpeak mediante HTTP POST
+  triggers:
+    - trigger: time_pattern
+      minutes: "/1"
+  conditions:
+    - condition: template
+      value_template: >
+        {{ states('sensor.medidor_de_tanque_nivel_de_agua')
+           not in ['unknown', 'unavailable', 'none'] and
+           states('sensor.medidor_de_tanque_volumen_de_agua')
+           not in ['unknown', 'unavailable', 'none'] }}
+  actions:
+    - action: rest_command.enviar_datos_thingspeak
+  mode: single  
