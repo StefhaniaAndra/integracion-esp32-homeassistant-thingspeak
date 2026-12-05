@@ -26,7 +26,7 @@ Adicionalmente, se utiliza MQTT mediante Mosquitto para el intercambio de mensaj
 2. El ESP32 procesa las mediciones mediante ESPHome.
 3. ESPHome calcula el porcentaje de llenado y el volumen de agua.
 4. Home Assistant recibe y visualiza las variables.
-5. La comunicación MQTT permite intercambiar mensajes entre los dispositivos.
+5. MQTT permite intercambiar mensajes de estado y comandos ON/OFF dentro del sistema.
 6. Una automatización de Home Assistant ejecuta el envío periódico de información a ThingSpeak mediante HTTP POST.
 7. ThingSpeak almacena los registros y presenta las variables mediante gráficas.
 
