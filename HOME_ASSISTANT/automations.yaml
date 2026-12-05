@@ -232,13 +232,13 @@
   triggers:
     - trigger: time_pattern
       minutes: "/1"
+  
   conditions:
     - condition: template
       value_template: >
         {{ states('sensor.medidor_de_tanque_nivel_de_agua')
            not in ['unknown', 'unavailable', 'none'] and
-           states('sensor.medidor_de_tanque_volumen_de_agua')
+           states('sensor.medidor_de_tanque_volumen_de_agua_2')
+           not in ['unknown', 'unavailable', 'none'] and
+           states('sensor.medidor_de_tanque_distancia_del_agua')
            not in ['unknown', 'unavailable', 'none'] }}
-  actions:
-    - action: rest_command.enviar_datos_thingspeak
-  mode: single  
