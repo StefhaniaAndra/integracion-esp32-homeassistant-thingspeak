@@ -5,4 +5,4 @@ enviar_datos_thingspeak:
     Content-Type: "application/x-www-form-urlencoded"
     THINGSPEAKAPIKEY: !secret thingspeak_write_api_key
   payload: >-
-    field1={{ states('sensor.medidor_de_tanque_nivel_de_agua') | float(0) }}&field2={{ states('sensor.medidor_de_tanque_volumen_de_agua') | float(0) | round(2) }}
+    field1={{ states('sensor.medidor_de_tanque_nivel_de_agua') | float(0) }}&field2={{ states('sensor.medidor_de_tanque_volumen_de_agua_2') | float(0) | round(2) }}&field3={{ states('sensor.medidor_de_tanque_distancia_del_agua') | float(0) | round(1) }}
