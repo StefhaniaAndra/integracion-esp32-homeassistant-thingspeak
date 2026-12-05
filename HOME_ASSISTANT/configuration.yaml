@@ -1,0 +1,27 @@
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+# Configuración de automatizaciones, scripts y escenas
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Integración MQTT con ESP32
+mqtt:
+  sensor:
+    - name: "Mensaje ESP32"
+      unique_id: mensaje_esp32_mqtt_nuevo
+      state_topic: "proyecto_tanque/prueba_esp32"
+      icon: mdi:chip
+
+    - name: "Estado ESP32"
+      unique_id: estado_esp32_mqtt
+      state_topic: "proyecto_tanque/status"
+      icon: mdi:lan-connect
+
+# Servicio para enviar datos a ThingSpeak
+rest_command: !include rest_command.yaml
