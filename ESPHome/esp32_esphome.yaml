@@ -19,7 +19,7 @@ api:
 
 # Comunicación MQTT con Mosquitto Broker
 mqtt:
-  broker: 172.20.10.3
+  broker: 192.168.78.110
   port: 1883
   username: !secret mqtt_username
   password: !secret mqtt_password
